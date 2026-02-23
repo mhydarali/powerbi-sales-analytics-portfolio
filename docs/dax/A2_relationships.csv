@@ -1,0 +1,17 @@
+FromTableName,FromColumnName,ToTableName,ToColumnName,IsActive,Cardinality,CrossFilteringBehavior,FromKeyCount,ToKeyCount,RelyOnReferentialIntegrity
+Customers,BirthDate,,,1,M:1,Single,6142,,0
+Customers,DateFirstPurchase,,,1,M:1,Single,1127,,0
+Products,StartDate,,,1,M:1,Single,7,,0
+Products,EndDate,,,1,M:1,Single,5,,0
+FactSales,ProductID,Products,ProductID,1,M:1,Single,609,,0
+FactSales,CustomerID,Customers,CustomerID,1,M:1,Single,18486,,0
+FactSales,CityID,Cities,CityID,1,M:1,Single,2461,,0
+Products,SubcategoryID,SubCategory,SubcategoryID,1,M:1,Single,41,,0
+FactSales,Date,,,1,M:1,Single,2195,,0
+SubCategory,Parent,Category,Category,1,M:1,Single,8,,0
+Flags,FlagBase64,Countries,Flag,1,1:1,Both,6,6.0,0
+Objectives,Country,Countries,Country,1,M:1,Single,6,,0
+DimDate,,,,1,M:1,Both,31,,0
+Objectives,YearQuarter,,,1,M:1,Single,27,,0
+Category,Corporation,Corporation,Corporation,1,M:1,Single,4,,0
+Cities,Country,Countries,Country,1,M:1,Single,6,,0

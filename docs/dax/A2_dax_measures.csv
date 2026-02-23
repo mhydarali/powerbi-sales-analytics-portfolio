@@ -1,0 +1,193 @@
+TableName,Name,Expression,DisplayFolder,Description
+Measure,Total Sales,SUM(FactSales[SalesAmount]),,
+Measure,Sales YTD,"
+TOTALYTD(
+    [Total Sales],
+    DimDate[Date]
+)",,
+Measure,Sales Last Year,"
+CALCULATE(
+    [Total Sales],
+    SAMEPERIODLASTYEAR(DimDate[Date])
+)",,
+Measure,Gain/Loss LY,"
+[Total Sales] - [Sales Same Period LY]",,
+Measure,% Gain/Loss LY,"
+DIVIDE ( [Gain/Loss LY], [Sales Same Period LY] )",,
+Measure,Target,SUM ( Objectives[Target] ),,
+Measure,Sales vs Target $,"
+[Total Sales] - [Target]",,
+Measure,Sales vs Target %,"
+DIVIDE ( [Sales vs Target $], [Target] )",,
+Measure,Gauge Color,"
+IF ( [Sales vs Target $ (Ignore Product)] >= 0, ""#2E7D32"", ""#C62828"" )",,
+Measure,Icon Direction,"
+SWITCH(
+    TRUE(),
+    [Sales vs Target %] < -0.1, -2,
+    [Sales vs Target %] < 0, -1,
+    [Sales vs Target %] < 0.05, 0,
+    [Sales vs Target %] < 0.1, 1,
+    2
+)",,
+Measure,Target (Ignore Product),"
+CALCULATE(
+    [Target],
+    REMOVEFILTERS(Products),
+    REMOVEFILTERS(SubCategory),
+    REMOVEFILTERS(Category)
+)",,
+Measure,Sales vs Target $ (Ignore Product),"
+[Total Sales (Ignore Product)] - [Target (Ignore Product)]",,
+Measure,Sales vs Target % (Ignore Product),"
+DIVIDE ( [Sales vs Target $ (Ignore Product)], [Target (Ignore Product)] )",,
+Measure,Sales Prev Quarter,"
+CALCULATE(
+    [Total Sales],
+    PREVIOUSQUARTER(DimDate[Date])
+)",,
+Measure,Sales Prev Month,"
+CALCULATE(
+    [Total Sales],
+    PREVIOUSMONTH(DimDate[Date])
+)",,
+Measure,Sales Same Period LY,"
+CALCULATE(
+    [Total Sales],
+    SAMEPERIODLASTYEAR(DimDate[Date])
+)",,
+Measure,Sales (Trend),"
+[Total Sales]",,
+Measure,Target YTD (Ignore Product),"
+VAR CurrentYear =
+    MAX ( DimQuarter[Year] )
+VAR CurrentYQ =
+    MAX ( DimQuarter[YearQuarter] )
+RETURN
+CALCULATE (
+    [Target (Ignore Product)],
+    FILTER (
+        ALL ( DimQuarter ),
+        DimQuarter[Year] = CurrentYear
+            && DimQuarter[YearQuarter] <= CurrentYQ
+    )
+)",,
+Measure,Sales vs Target YTD % (Ignore Product),"
+DIVIDE(
+    [Sales YTD] - [Target YTD (Ignore Product)],
+    [Target YTD (Ignore Product)]
+)",,
+Measure,Target Same Period LY (Ignore Product),"
+VAR CurrentYear =
+    MAX ( DimQuarter[Year] )
+VAR CurrentQuarter =
+    MAX ( DimQuarter[Quarter] )
+RETURN
+CALCULATE (
+    [Target (Ignore Product)],
+    FILTER (
+        ALL ( DimQuarter ),
+        DimQuarter[Year] = CurrentYear - 1
+            && DimQuarter[Quarter] = CurrentQuarter
+    )
+)",,
+Measure,Target YTD,"
+TOTALYTD ( [Target], DimDate[Date] )",,
+Measure,Sales vs Target YTD %,"
+DIVIDE( [Sales YTD] - [Target YTD], [Target YTD] ) ",,
+Measure,Total Sales (Ignore Product),"
+CALCULATE(
+    [Total Sales],
+    REMOVEFILTERS(Products),
+    REMOVEFILTERS(SubCategory),
+    REMOVEFILTERS(Category)
+)",,
+Measure,Sales Canada,"
+CALCULATE ( [Total Sales (Ignore Product)], Countries[Country] = ""Canada"" )",,
+Measure,Sales France,"
+CALCULATE ( [Total Sales (Ignore Product)], Countries[Country] = ""France"" )",,
+Measure,Sales Germany,"
+CALCULATE ( [Total Sales (Ignore Product)], Countries[Country] = ""Germany"" )",,
+Measure,Min Target (Ignore Product),"
+CALCULATE (
+    SUM ( Objectives[Min] ),
+    REMOVEFILTERS ( Products ),
+    REMOVEFILTERS ( SubCategory ),
+    REMOVEFILTERS ( Category ),
+    TREATAS ( VALUES ( FactSales[Country] ), Objectives[Country] ),
+    TREATAS ( VALUES ( DimQuarter[YearQuarter] ), Objectives[YearQuarter] )
+)",,
+Measure,Max Target (Ignore Product),"
+CALCULATE (
+    SUM ( Objectives[Max] ),
+    REMOVEFILTERS ( Products ),
+    REMOVEFILTERS ( SubCategory ),
+    REMOVEFILTERS ( Category ),
+    TREATAS ( VALUES ( FactSales[Country] ), Objectives[Country] ),
+    TREATAS ( VALUES ( DimQuarter[YearQuarter] ), Objectives[YearQuarter] )
+)",,
+Measure,Target Tooltip,"
+""Target: "" & FORMAT([Target (Ignore Product)], ""$#,##0,,.0M"")",,
+Measure,Diff Color,"
+IF ( [Sales vs Target $ (Ignore Product)] < 0, ""#E81123"", ""#107C10"" )",,
+Measure,Gauge Title,"
+VAR _year = SELECTEDVALUE(DimQuarter[Year])
+RETURN
+IF(
+    NOT ISBLANK(_year),
+    ""Sales for "" & _year,
+    ""Sales""
+)",,
+Measure,Gauge Title Q,"
+VAR _yq = SELECTEDVALUE(DimQuarter[YearQuarter])
+RETURN
+""Sales for "" & _yq",,
+Measure,Selected Category,"
+""Product details for: "" &
+SELECTEDVALUE(Category[Category], ""All Categories"")",,
+Measure,Country Title,"
+""Sales for country: "" &
+SELECTEDVALUE(Countries[Country], ""All Countries"")",,
+Measure,Country Header,"SELECTEDVALUE(Countries[Country], ""All Countries"")",,
+Measure,Sales 2025,"
+CALCULATE(
+    [Total Sales],
+    DimDate[Year] = 2025
+)",,
+Measure,Sales 2025 Monthly,"
+CALCULATE(
+    [Total Sales],
+    DimDate[Year] = 2025,
+    ALLEXCEPT(DimDate, DimDate[Month Number], DimDate[Month Name])
+)",,
+Measure,Monthly Target (Selected),[Monthly Target Value],,
+Measure,Required Increase %,"
+VAR Sales2025 = [Sales 2025 Monthly]
+RETURN
+IF(
+    Sales2025 > 0,
+    DIVIDE([Monthly Target (Selected)] - Sales2025, Sales2025),
+    BLANK()
+)",,
+Measure,Minimum Quota Increase %,"
+MAXX(
+    VALUES(DimDate[Month Number]),
+    [Required Increase %]
+)",,
+Measure,Simulated Sales 2026,"
+VAR inc = [Quota Increase % Value]
+RETURN
+[Sales 2025 Monthly] * ( 1 + inc )",,
+Measure,Gap to Target,"
+[Simulated Sales 2026] - [Monthly Target (Selected)]",,
+Quota Increase %,Quota Increase % Value,"SELECTEDVALUE('Quota Increase %'[Quota Increase %], 0.07)",,
+Measure,Simulated Sales Increase,"
+SUMX(
+    VALUES(DimDate[Month Number]),
+    [Simulated Sales 2026] - [Sales 2025 Monthly]
+)",,
+Measure,Total Customers,"
+DISTINCTCOUNT(Customers[CustomerID])",,
+Measure,Sales per Customer,"
+DIVIDE([Total Sales], [Total Customers])",,
+Monthly Target,Monthly Target Value,"SELECTEDVALUE('Monthly Target'[Monthly Target], 1500000)",,
